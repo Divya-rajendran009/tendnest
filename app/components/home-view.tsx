@@ -142,12 +142,13 @@ export default function HomeView(props: Props) {
         </section>
 
         <section className="home-block">
-          <h2 className="home-heading">Every helper is checked</h2>
+          <h2 className="home-heading">Help with confidence</h2>
+          <p className="trust-intro">Clear choices, safer job starts and a chance to share how it went.</p>
           <div className="trust-row">
-            <TrustCard number={1} icon={IdCard} lead="Identity" rest="checked before approval" />
-            <TrustCard number={2} icon={ShieldCheck} lead="Police verification" rest="before the first job" />
-            <TrustCard number={3} icon={BadgeCheck} lead="Skills checked" rest="for every trade they offer" />
-            <TrustCard number={4} icon={Star} lead="Rated by you" rest="after every visit" />
+            <TrustCard number={1} icon={IdCard} image={photos.home} imageAlt="A bright, welcoming home ready for a visit" lead="Reviewed profiles" rest="Helpers are reviewed before they can accept visits." />
+            <TrustCard number={2} icon={BadgeCheck} image={photos.plumbing} imageAlt="A kitchen faucet, representing the listed home services" lead="Choose your task" rest="See the service and price before you request help." />
+            <TrustCard number={3} icon={ShieldCheck} image={photos.cooking} imageAlt="Two people preparing a meal together in a home kitchen" lead="Code to start" rest="Share your four-digit code in person to begin a visit." />
+            <TrustCard number={4} icon={Star} image={photos.cleaning} imageAlt="A person happily cleaning a home floor" lead="Your feedback matters" rest="Rate the visit once the job is complete." />
           </div>
         </section>
 
@@ -181,12 +182,17 @@ function MapDoodle() {
   );
 }
 
-function TrustCard({ number, icon: Icon, lead, rest }: { number: number; icon: LucideIcon; lead: string; rest: string }) {
+function TrustCard({ number, icon: Icon, image, imageAlt, lead, rest }: { number: number; icon: LucideIcon; image: string; imageAlt: string; lead: string; rest: string }) {
   return (
     <article className="trust-card">
-      <span className="trust-number" aria-hidden="true">{number}</span>
-      <span className="trust-icon"><Icon size={18} /></span>
-      <p><strong>{lead}</strong> {rest}</p>
+      <div className="trust-photo">
+        <Image src={image} alt={imageAlt} fill sizes="(max-width: 560px) 44vw, (max-width: 900px) 22vw, 220px" />
+        <span className="trust-number" aria-hidden="true">0{number}</span>
+        <span className="trust-icon" aria-hidden="true"><Icon size={17} /></span>
+      </div>
+      <div className="trust-copy">
+        <p><strong>{lead}</strong>{rest}</p>
+      </div>
     </article>
   );
 }

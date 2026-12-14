@@ -35,7 +35,7 @@ import {
 import Image from "next/image";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { FormEvent, ReactNode } from "react";
-import { API_URL, errorMessage, type ApiService, type AppNotification, type CustomerJob, type HelpCategory, type JobSummary } from "@/app/lib/api";
+import { errorMessage, type ApiService, type AppNotification, type CustomerJob, type HelpCategory, type JobSummary } from "@/app/lib/api";
 import {
   GROCERY_CATEGORIES,
   MAX_SCHEDULE_DAYS,
@@ -505,13 +505,12 @@ function AppShell() {
   const errorBanner = (
     <>
       {connection === "error" && (
-        <div className="app-banner error" role="alert">
+        <div className="app-banner preview" role="status">
           <ShieldAlert size={16} />
           <span>
-            We can&apos;t reach TendNest right now, so booking and live updates are paused.
-            {process.env.NODE_ENV !== "production" && <> (No API at {API_URL}. Start it with <code>npm run dev</code> in the <code>server</code> folder.)</>}
+            <strong>Preview mode:</strong> The booking service isn&apos;t connected. You can explore TendNest; live bookings and updates need the API.
           </span>
-          <button className="text-button" onClick={retryConnection}>Try again</button>
+          <button className="text-button" onClick={retryConnection}>Retry</button>
         </div>
       )}
     </>
