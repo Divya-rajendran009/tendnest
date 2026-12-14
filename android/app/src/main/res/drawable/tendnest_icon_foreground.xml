@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- App icon foreground: a house with a warm light inside, on the nest-green background
+     (values/ic_launcher_background.xml). A stand-in until the final TendNest logo. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#FFFFFF"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="3"
+        android:strokeLineJoin="round"
+        android:pathData="M54,32 L76,50 L71,50 L71,75 L37,75 L37,50 L32,50 Z" />
+    <path
+        android:fillColor="#F4B740"
+        android:pathData="M47,61 A7,7 0 1,0 61,61 A7,7 0 1,0 47,61 Z" />
+</vector>

@@ -5,6 +5,7 @@ import { requireAuth } from "../../http/auth.ts";
 import { notFound } from "../../http/errors.ts";
 import { readJson } from "../../http/validate.ts";
 import { normalizePhone } from "../../lib/phone.ts";
+import { deleteAccount } from "./delete-account.ts";
 import { logout, requestLoginCode, verifyLoginCode } from "./service.ts";
 
 const phoneField = z
@@ -60,6 +61,13 @@ export function authRoutes(deps: AppDeps) {
     const row = rows[0];
     if (!row) throw notFound();
     return c.json({ id: row.id, phone: row.phone, name: row.name, isAdmin: row.is_admin });
+  });
+
+  // Permanent. The client must send {"confirm": true} so a stray request can't delete an account.
+  app.post("/me/delete", auth, async (c) => {
+    await readJson(c, z.strictObject({ confirm: z.literal(true, "Confirm that you want to delete your account.") }));
+    await deleteAccount(deps, c.get("user").id);
+    return c.json({ ok: true });
   });
 
   return app;

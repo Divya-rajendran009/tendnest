@@ -1,0 +1,53 @@
+name: Android app
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  # Run it by hand from the Actions tab to get a fresh test app.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Android app (test build)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      # The API the app talks to, built into the app. Set the repository variable APP_API_URL
+      # (Settings > Secrets and variables > Actions > Variables) to the online https address of the API.
+      # Until then the app is built against a local address and can't reach the server from a phone.
+      NEXT_PUBLIC_API_URL: ${{ vars.APP_API_URL || 'http://localhost:4000' }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - run: npm ci
+      - name: Build the website into out/
+        run: npm run build
+      - name: Copy it into the Android project
+        run: npx cap sync android
+      - name: Build the Android app
+        working-directory: android
+        run: ./gradlew assembleDebug --no-daemon
+      - name: Keep the app for download
+        uses: actions/upload-artifact@v7
+        with:
+          name: tendnest-test-app
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 14
+          if-no-files-found: error

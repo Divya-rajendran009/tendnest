@@ -25,6 +25,10 @@ The photographs below are included as local files in `public/images` so the inte
 
 TendNest's name, icon, copy, layout, and product flows are original. The project does not use Snabbit or Pronto logos, screenshots, text, or other brand assets. Grocery photographs are generic category imagery, not representations of a specific local product or retailer.
 
+## Android app icon
+
+The app icon and launch-screen mark (`android/app/src/main/res/drawable/tendnest_*.xml`) are simple original drawings made for TendNest: a house with a warm light. They are stand-ins until the final logo.
+
 ## Fonts and icons
 
 - DM Sans is provided by the installed Fontsource package and is licensed under the [SIL Open Font License 1.1](https://openfontlicense.org/).

@@ -10,6 +10,7 @@ TendNest is an app for home services and local help. Book a helper for cleaning,
 - **Helper mode:** apply with your skills, go online, see paid jobs near you with what you'll earn, accept, mark arrived, start with the customer's code and complete.
 - **Admin page** for reviewing and verifying helpers.
 - **Notifications and live updates** without refreshing the page.
+- **Delete account** under **Account**, as Google Play requires, plus a public page at `/delete-account` that explains it (this is the link for Play's Data safety form). Personal details are erased; past job amounts are kept without them for accounts and tax.
 - **Groceries** remain a local preview: the basket and orders are stored only in your browser.
 
 The app is laid out for phones, with four tabs at the bottom: **Home**, **Nearby** (Help Nearby), **Requests** and **Account**. Helper mode, Admin, location, roadside help and help & safety are under **Account**. On a computer the same layout shows as a centred column.
@@ -45,9 +46,20 @@ To try every role on one computer:
 
 ## Backend
 
-The API lives in [`server/`](server/README.md): phone login, bookings, Help Nearby, payment-first dispatch, live updates and helper verification. It runs on Node.js 24+ and PostgreSQL with PostGIS, and has 78 automated tests. GitHub runs those tests, the type checks and the website build on every pull request and every push to `main`.
+The API lives in [`server/`](server/README.md): phone login, bookings, Help Nearby, payment-first dispatch, live updates and helper verification. It runs on Node.js 24+ and PostgreSQL with PostGIS, and has 85 automated tests. GitHub runs those tests, the type checks and the website build on every pull request and every push to `main`.
 
 The product and backend plan is in [`docs/PRODUCT_PLAN.md`](docs/PRODUCT_PLAN.md).
+
+## Android app
+
+The same code is also an Android app for Google Play, built with [Capacitor](https://capacitorjs.com). `npm run build` makes a static copy of the website in `out/`, and Capacitor packs it into the Android project in `android/`.
+
+- **Test app:** every pull request builds a test version on GitHub. Open the run under **Actions → Android app** and download `tendnest-test-app` (an `.apk` you can install on an Android phone).
+- **Which server it talks to:** the address is built into the app. Set the repository variable `APP_API_URL` (**Settings → Secrets and variables → Actions → Variables**) to the API's online `https://` address, and add `https://localhost` to the API's `CORS_ORIGINS`, because that's the address the app runs at. Until then the test app can't reach the server.
+- **On your own computer:** install [Android Studio](https://developer.android.com/studio), then run `npm run android:sync` and `npx cap open android`.
+- **App ID:** `in.tendnest.app` (in `capacitor.config.ts`). It becomes permanent at the first upload to Google Play, so change it before then if you prefer another.
+- **Icon:** a simple stand-in (a house with a warm light, in TendNest green). Replace it with the final logo before publishing.
+- **Android details:** location is asked for only while the app is open (never in the background), app data is not copied to cloud backups, and the back button steps back through the app before closing it.
 
 ## What still needs provider accounts
 

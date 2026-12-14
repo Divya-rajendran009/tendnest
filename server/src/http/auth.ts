@@ -13,7 +13,7 @@ export function requireAuth(deps: AppDeps): MiddlewareHandler<AppEnv> {
     const { rows } = await deps.db.query<{ id: string; phone: string; name: string | null; is_admin: boolean; status: string }>(
       `SELECT u.id, u.phone, u.name, u.is_admin, u.status
          FROM sessions s JOIN users u ON u.id = s.user_id
-        WHERE s.token_hash = $1 AND s.expires_at > now()`,
+        WHERE s.token_hash = $1 AND s.expires_at > now() AND u.deleted_at IS NULL`,
       [tokenHash],
     );
     const row = rows[0];

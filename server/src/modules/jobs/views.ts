@@ -43,7 +43,8 @@ export type JobRow = {
   completed_at: Date | null;
   cancelled_at: Date | null;
   customer_name: string | null;
-  customer_phone: string;
+  /** Null once the customer has deleted their account. */
+  customer_phone: string | null;
   helper_name: string | null;
   helper_phone: string | null;
   helper_lat: number | null;

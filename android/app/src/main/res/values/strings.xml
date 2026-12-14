@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">TendNest</string>
+    <string name="title_activity_main">TendNest</string>
+    <string name="package_name">in.tendnest.app</string>
+    <string name="custom_url_scheme">in.tendnest.app</string>
+</resources>
