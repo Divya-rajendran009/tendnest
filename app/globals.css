@@ -147,6 +147,7 @@ p { margin: 0; }
 .app-banner svg { flex: none; margin-top: 2px; }
 .app-banner.test { color: var(--marigold-ink); background: var(--marigold-soft); }
 .app-banner.error { color: #8a2c1d; background: var(--danger-soft); }
+.app-banner.preview { color: #225449; background: #e9f5ef; }
 .app-banner .text-button { min-height: 0; margin-left: auto; color: inherit; text-decoration: underline; }
 .app-banner code { font-size: 12px; }
 .toast {
@@ -404,33 +405,42 @@ p { margin: 0; }
 }
 .photo-card-arrow { display: grid; place-items: center; flex: none; width: 26px; height: 26px; border-radius: 50%; color: var(--ink); background: #fff; }
 
-/* ----- Home: numbered trust cards ----- */
+/* ----- Home: photo-led trust cards ----- */
 .home-block + .home-block, .home-band + .home-block { margin-top: 30px; }
-.trust-row { display: flex; gap: 10px; margin: 0 -18px; padding: 0 18px 4px; overflow-x: auto; scrollbar-width: none; }
-.trust-row::-webkit-scrollbar { display: none; }
+.trust-intro { margin: -6px 0 14px; color: var(--muted); font-size: 14px; line-height: 1.45; }
+.trust-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .trust-card {
-  position: relative;
-  display: flex;
-  flex: none;
-  flex-direction: column;
-  width: 170px;
-  min-height: 160px;
-  padding: 14px;
+  min-width: 0;
+  overflow: hidden;
   border: 1px solid var(--line);
-  border-radius: var(--radius);
+  border-radius: 18px;
   background: var(--surface);
+  box-shadow: 0 5px 18px rgb(28 45 35 / 5%);
 }
+.trust-photo { position: relative; height: 104px; overflow: hidden; background: var(--fill); }
+.trust-photo img { object-fit: cover; transition: transform 240ms ease; }
+.trust-card:hover .trust-photo img { transform: scale(1.04); }
 .trust-number {
-  color: transparent;
-  font-size: 64px;
-  font-weight: 700;
-  line-height: 0.9;
-  letter-spacing: -0.04em;
-  -webkit-text-stroke: 1.5px #cfd3cf;
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 26px;
+  border: 1px solid rgb(255 255 255 / 60%);
+  border-radius: 999px;
+  color: #fff;
+  background: rgb(18 34 25 / 38%);
+  backdrop-filter: blur(8px);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
 }
-.trust-icon { position: absolute; top: 14px; right: 14px; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; color: var(--green); background: var(--green-soft); }
-.trust-card p { margin-top: auto; color: var(--muted); font-size: 14px; line-height: 1.35; }
-.trust-card strong { display: block; color: var(--ink); font-weight: 700; }
+.trust-icon { position: absolute; top: 9px; right: 9px; display: grid; place-items: center; width: 34px; height: 34px; border: 1px solid rgb(255 255 255 / 70%); border-radius: 50%; color: var(--green); background: rgb(255 255 255 / 92%); box-shadow: 0 3px 10px rgb(0 0 0 / 12%); }
+.trust-copy { min-height: 96px; padding: 12px; }
+.trust-card p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.45; }
+.trust-card strong { display: block; margin-bottom: 4px; color: var(--ink); font-size: 15px; font-weight: 750; line-height: 1.25; }
 
 .home-footer { display: flex; flex-direction: column; align-items: center; gap: 2px; margin-top: 34px; padding: 0 18px 8px; text-align: center; }
 .footer-mark { color: #ebeae5; font-size: clamp(56px, 19vw, 104px); font-weight: 700; line-height: 1; letter-spacing: -0.06em; }
@@ -1093,7 +1103,6 @@ p { margin: 0; }
   .chip-row, .category-row { margin: 0 -24px; padding-right: 24px; padding-left: 24px; }
   .home-block, .home-band .home-heading { padding-right: 24px; padding-left: 24px; }
   .promo-track, .photo-row { padding-right: 24px; padding-left: 24px; scroll-padding: 0 24px; }
-  .trust-row { margin: 0 -24px; padding-right: 24px; padding-left: 24px; }
   .promo-card { width: 72%; }
   .photo-card { width: 168px; height: 214px; }
   .task-grid, .grocery-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -1104,6 +1113,14 @@ p { margin: 0; }
   .task-grid, .help-steps { grid-template-columns: 1fr; }
   .helper-stats { grid-template-columns: 1fr 1fr; }
   .time-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (min-width: 700px) {
+  .trust-row { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+  .trust-photo { height: 92px; }
+  .trust-copy { min-height: 100px; padding: 10px 11px 12px; }
+  .trust-card p { font-size: 12px; line-height: 1.4; }
+  .trust-card strong { font-size: 14px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
