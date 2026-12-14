@@ -4,8 +4,13 @@ on:
   push:
     branches: [main]
   pull_request:
-  # Run it by hand from the Actions tab to get a fresh test app.
+  # Run it by hand from the Actions tab to get a fresh test app, optionally for another server.
   workflow_dispatch:
+    inputs:
+      api_url:
+        description: "Server address for this test app (https://...). Leave empty to use the APP_API_URL variable."
+        required: false
+        type: string
 
 permissions:
   contents: read
@@ -20,10 +25,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
-      # The API the app talks to, built into the app. Set the repository variable APP_API_URL
-      # (Settings > Secrets and variables > Actions > Variables) to the online https address of the API.
-      # Until then the app is built against a local address and can't reach the server from a phone.
-      NEXT_PUBLIC_API_URL: ${{ vars.APP_API_URL || 'http://localhost:4000' }}
+      # The API the app talks to, built into the app: the address typed in for a manual run, else the
+      # repository variable APP_API_URL (Settings > Secrets and variables > Actions > Variables), the
+      # online https address of the API. Without either, the app is built against a local address and
+      # can't reach the server from a phone.
+      NEXT_PUBLIC_API_URL: ${{ inputs.api_url || vars.APP_API_URL || 'http://localhost:4000' }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7

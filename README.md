@@ -56,6 +56,7 @@ The same code is also an Android app for Google Play, built with [Capacitor](htt
 
 - **Test app:** every pull request builds a test version on GitHub. Open the run under **Actions → Android app** and download `tendnest-test-app` (an `.apk` you can install on an Android phone).
 - **Which server it talks to:** the address is built into the app. Set the repository variable `APP_API_URL` (**Settings → Secrets and variables → Actions → Variables**) to the API's online `https://` address, and add `https://localhost` to the API's `CORS_ORIGINS`, because that's the address the app runs at. Until then the test app can't reach the server.
+- **Test app for another server:** under **Actions → Android app → Run workflow**, type a server address to build a test app that uses it, for example a temporary link to the API on your own computer.
 - **On your own computer:** install [Android Studio](https://developer.android.com/studio), then run `npm run android:sync` and `npx cap open android`.
 - **App ID:** `in.tendnest.app` (in `capacitor.config.ts`). It becomes permanent at the first upload to Google Play, so change it before then if you prefer another.
 - **Icon:** a simple stand-in (a house with a warm light, in TendNest green). Replace it with the final logo before publishing.
