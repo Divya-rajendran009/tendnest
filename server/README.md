@@ -4,7 +4,7 @@ Backend for TendNest: booking home services (cleaning, cooking, laundry, repairs
 
 - **Stack:** Node.js 24+ (runs TypeScript directly, no build step), [Hono](https://hono.dev), PostgreSQL 15+ with PostGIS, Zod.
 - **Realtime:** Server-sent events fed by Postgres `LISTEN/NOTIFY`, so it works across several API instances without Redis.
-- **Tests:** 78 automated tests against a real database and a real HTTP server (`npm test`).
+- **Tests:** 85 automated tests against a real database and a real HTTP server (`npm test`).
 
 ## Run it locally
 
@@ -79,6 +79,7 @@ Errors look like `{"error": {"code": "offer_too_low", "message": "Human-readable
 | POST | `/auth/logout` 🔒 | | Ends this session. |
 | GET | `/me` 🔒 | | The user, plus their helper status if they have one. |
 | PATCH | `/me` 🔒 | `{name}` | |
+| POST | `/me/delete` 🔒 | `{confirm: true}` | Deletes the account: erases the phone number, name, helper profile, sessions, notifications and, on their own requests, the address, exact location, notes and Help Nearby titles. Keeps each job's code, dates, amounts and star ratings without personal details. `409 open_jobs` while a request or job is still open; `409 payout_pending` while a helper has earnings not yet paid out. |
 
 ### Catalogue and coverage
 

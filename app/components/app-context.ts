@@ -31,11 +31,18 @@ export type AppState = {
   /** Opens the login dialog; runs `afterLogin` once they are signed in. */
   openLogin: (afterLogin?: () => void) => void;
   logout: () => Promise<void>;
+  /** Deletes this person's account on the server, then signs them out. Throws if the server refuses (open jobs, unpaid earnings). */
+  deleteAccount: () => Promise<void>;
   subscribe: (listener: (event: LiveEvent) => void) => () => void;
   liveConnected: boolean;
   unreadCount: number;
   markAllRead: (upToId: string) => Promise<void>;
   toast: (message: string, tone?: ToastTone) => void;
+  /**
+   * Android's back button, in the app only. The screen registers a handler that steps back one level
+   * (closes a dialog, leaves a deeper screen) and returns true, or returns false on Home so the app closes.
+   */
+  setBackHandler: (handler: (() => boolean) | null) => void;
 };
 
 export const AppContext = createContext<AppState | null>(null);

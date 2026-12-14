@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Launch screen: white, with the TendNest mark in the middle. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@android:color/white" />
+    <item
+        android:width="96dp"
+        android:height="96dp"
+        android:drawable="@drawable/tendnest_splash_mark"
+        android:gravity="center" />
+</layer-list>

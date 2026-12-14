@@ -52,6 +52,7 @@ import {
 import { isOpenStatus, maskPhone } from "@/app/lib/format";
 import AdminPanel from "./admin-panel";
 import { useApp } from "./app-context";
+import { DeleteAccountDialog } from "./delete-account-dialog";
 import AppProvider from "./app-provider";
 import HelpNearby from "./help-nearby";
 import HelperDashboard from "./helper-dashboard";
@@ -118,7 +119,7 @@ export default function BookingApp() {
 }
 
 function AppShell() {
-  const { ready, token, user, config, connection, retryConnection, location, call, subscribe, openLogin, logout, unreadCount, toast } = useApp();
+  const { ready, token, user, config, connection, retryConnection, location, call, subscribe, openLogin, logout, unreadCount, toast, setBackHandler } = useApp();
   const [activeView, setActiveView] = useState<View>("explore");
   const [backView, setBackView] = useState<View>("explore");
   const [jobContext, setJobContext] = useState<{ id: string; from: View } | null>(null);
@@ -131,6 +132,7 @@ function AppShell() {
   const [apiServices, setApiServices] = useState<ApiService[] | null>(null);
   const [openRequestCount, setOpenRequestCount] = useState(0);
   const [isBookingOpen, setIsBookingOpen] = useState(false);
+  const [isDeleteAccountOpen, setIsDeleteAccountOpen] = useState(false);
   const [isGroceryCheckoutOpen, setIsGroceryCheckoutOpen] = useState(false);
   const [bookingMode, setBookingMode] = useState<"Soon" | "Scheduled">("Soon");
   const [city, setCity] = useState("");
@@ -238,6 +240,21 @@ function AppShell() {
     [subscribe, loadRequestCount],
   );
 
+  // The public page for deleting an account links here: /#delete-account.
+  useEffect(() => {
+    if (!ready) return;
+    function openFromLink() {
+      if (window.location.hash !== "#delete-account") return;
+      window.history.replaceState(null, "", window.location.pathname + window.location.search);
+      setActiveView("account");
+      if (token) setIsDeleteAccountOpen(true);
+      else openLogin(() => setIsDeleteAccountOpen(true));
+    }
+    openFromLink();
+    window.addEventListener("hashchange", openFromLink);
+    return () => window.removeEventListener("hashchange", openFromLink);
+  }, [ready, token, openLogin]);
+
   useEffect(() => {
     if (!isBookingOpen && !isGroceryCheckoutOpen) return;
     function handleKeyDown(event: KeyboardEvent) {
@@ -249,6 +266,39 @@ function AppShell() {
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [isBookingOpen, isGroceryCheckoutOpen]);
+
+  // Android's back button (app only): close what's open, then leave a deeper screen, then go Home; on Home the app closes.
+  // Re-registered after every render so it always sees the current screen.
+  useEffect(() => {
+    setBackHandler(() => {
+      if (isDeleteAccountOpen) {
+        setIsDeleteAccountOpen(false);
+        return true;
+      }
+      if (isBookingOpen) {
+        if (!bookingBusy) setIsBookingOpen(false);
+        return true;
+      }
+      if (isGroceryCheckoutOpen) {
+        setIsGroceryCheckoutOpen(false);
+        return true;
+      }
+      if (activeView === "job" && jobContext) {
+        setActiveView(jobContext.from);
+        return true;
+      }
+      if (!TABS.includes(activeView)) {
+        setActiveView(backView);
+        return true;
+      }
+      if (activeView !== "explore") {
+        setActiveView("explore");
+        return true;
+      }
+      return false;
+    });
+  });
+  useEffect(() => () => setBackHandler(null), [setBackHandler]);
 
   // The catalogue: our pictures, with the API's names, times and prices. Services the API no longer offers are hidden.
   const catalogue = useMemo(() => {
@@ -372,6 +422,19 @@ function AppShell() {
     setActiveView("explore");
     setJobContext(null);
     void logout();
+  }
+
+  function accountDeleted() {
+    setIsDeleteAccountOpen(false);
+    setActiveView("explore");
+    setJobContext(null);
+    // Grocery orders in this preview live only on this device; they go with the account.
+    setGroceryOrders([]);
+    try {
+      localStorage.removeItem(groceryOrderStorageKey);
+    } catch {
+      // Nothing saved, or storage is unavailable.
+    }
   }
 
   function openJob(id: string, from: View) {
@@ -698,7 +761,10 @@ function AppShell() {
               </MenuGroup>
 
               {user && (
-                <button className="menu-row logout-row" onClick={signOut}><span className="menu-icon"><LogOut size={17} /></span><span className="menu-label-text">Log out</span></button>
+                <>
+                  <button className="menu-row logout-row" onClick={signOut}><span className="menu-icon"><LogOut size={17} /></span><span className="menu-label-text">Log out</span></button>
+                  <button className="text-button delete-account-link" onClick={() => setIsDeleteAccountOpen(true)}>Delete account</button>
+                </>
               )}
             </section>
           )}
@@ -907,6 +973,10 @@ function AppShell() {
             </form>
           </section>
         </div>
+      )}
+
+      {isDeleteAccountOpen && user && (
+        <DeleteAccountDialog onClose={() => setIsDeleteAccountOpen(false)} onDeleted={accountDeleted} />
       )}
 
       {isGroceryCheckoutOpen && (

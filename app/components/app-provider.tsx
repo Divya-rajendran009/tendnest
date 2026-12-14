@@ -1,5 +1,7 @@
 "use client";
 
+import { App as NativeApp } from "@capacitor/app";
+import { Capacitor, type PluginListenerHandle } from "@capacitor/core";
 import { Check, CircleAlert, Info, X } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
@@ -54,6 +56,9 @@ export default function AppProvider({ children }: { children: ReactNode }) {
   const listenersRef = useRef(new Set<(event: LiveEvent) => void>());
   const lastNotificationIdRef = useRef<string | null>(null);
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const backHandlerRef = useRef<(() => boolean) | null>(null);
+  const loginOpenRef = useRef(false);
+  loginOpenRef.current = loginOpen;
 
   const toast = useCallback((message: string, tone: ToastTone = "success") => {
     if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
@@ -258,6 +263,39 @@ export default function AppProvider({ children }: { children: ReactNode }) {
     toast("You're logged out.");
   }, [clearSession, toast]);
 
+  const deleteAccount = useCallback(async () => {
+    await call("/me/delete", { body: { confirm: true } });
+    clearSession();
+    toast("Your account has been deleted.");
+  }, [call, clearSession, toast]);
+
+  const setBackHandler = useCallback((handler: (() => boolean) | null) => {
+    backHandlerRef.current = handler;
+  }, []);
+
+  // Android app only: the back button steps back through the app instead of closing it straight away.
+  useEffect(() => {
+    if (!Capacitor.isNativePlatform()) return;
+    let handle: PluginListenerHandle | null = null;
+    let removed = false;
+    void NativeApp.addListener("backButton", () => {
+      if (loginOpenRef.current) {
+        afterLoginRef.current = null;
+        setLoginOpen(false);
+        return;
+      }
+      if (backHandlerRef.current?.()) return;
+      void NativeApp.exitApp();
+    }).then((listener) => {
+      if (removed) void listener.remove();
+      else handle = listener;
+    });
+    return () => {
+      removed = true;
+      void handle?.remove();
+    };
+  }, []);
+
   const markAllRead = useCallback(
     async (upToId: string) => {
       await call("/notifications/read", { body: { upToId } });
@@ -271,9 +309,9 @@ export default function AppProvider({ children }: { children: ReactNode }) {
   const value = useMemo<AppState>(
     () => ({
       ready, token, user, config, connection, retryConnection, location, setLocation, call, refreshUser,
-      openLogin, logout, subscribe, liveConnected, unreadCount, markAllRead, toast,
+      openLogin, logout, deleteAccount, subscribe, liveConnected, unreadCount, markAllRead, toast, setBackHandler,
     }),
-    [ready, token, user, config, connection, retryConnection, location, setLocation, call, refreshUser, openLogin, logout, subscribe, liveConnected, unreadCount, markAllRead, toast],
+    [ready, token, user, config, connection, retryConnection, location, setLocation, call, refreshUser, openLogin, logout, deleteAccount, subscribe, liveConnected, unreadCount, markAllRead, toast, setBackHandler],
   );
 
   const ToastIcon = toastState?.tone === "error" ? CircleAlert : toastState?.tone === "info" ? Info : Check;
