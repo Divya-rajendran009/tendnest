@@ -27,5 +27,5 @@ TendNest's name, icon, copy, layout, and product flows are original. The project
 
 ## Fonts and icons
 
-- DM Sans and Manrope are provided by the installed Fontsource packages and are licensed under the [SIL Open Font License 1.1](https://openfontlicense.org/).
+- DM Sans is provided by the installed Fontsource package and is licensed under the [SIL Open Font License 1.1](https://openfontlicense.org/).
 - Lucide React is licensed under the ISC License. Its package includes the relevant license notices in `node_modules/lucide-react/LICENSE`.

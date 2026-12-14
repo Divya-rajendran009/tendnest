@@ -1,16 +1,29 @@
 # TendNest
 
-TendNest is a home-services and local-errands app prototype. It brings everyday home help, groceries, and roadside assistance into one interface.
+TendNest is an app for home services and local help. Book a helper for cleaning, cooking, laundry or repairs, or use **Help Nearby**: say what you need and what you'll pay, and verified helpers close to you get an alert. The first to accept comes over.
 
-## What’s included
+## What's included
 
-- Browse home cleaning, cooking, laundry, and home repair services, including plumbing and electrical repairs.
-- Add groceries to a basket and review an order summary.
-- View a roadside-help request flow.
-- Enter a location and choose working days and hours in the helper availability flow.
-- Responsive interface with locally stored demo bookings and preferences.
+- **Phone login** with a 6-digit code.
+- **Home visits:** choose **Now** or **Schedule** (a day and time up to 14 days ahead), pick tasks, pay, and follow the visit live: helper assigned, distance, start code, completion, rating.
+- **Help Nearby:** errands, roadside help and odd jobs at your own price, with an optional item budget (the helper is repaid what they spend and the rest comes back to you). You can raise the offer if nobody accepts, or cancel for a full refund before the job starts.
+- **Helper mode:** apply with your skills, go online, see paid jobs near you with what you'll earn, accept, mark arrived, start with the customer's code and complete.
+- **Admin page** for reviewing and verifying helpers.
+- **Notifications and live updates** without refreshing the page.
+- **Groceries** remain a local preview: the basket and orders are stored only in your browser.
+
+The app is laid out for phones, with four tabs at the bottom: **Home**, **Nearby** (Help Nearby), **Requests** and **Account**. Helper mode, Admin, location, roadside help and help & safety are under **Account**. On a computer the same layout shows as a centred column.
 
 ## Run locally
+
+The website needs the API. Start the API first (setup steps in [server/README.md](server/README.md)):
+
+```bash
+cd server
+npm run dev
+```
+
+Then, in a second terminal, start the website from the project folder:
 
 ```bash
 npm install
@@ -19,9 +32,26 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000).
 
-## Prototype scope
+The website calls the API at `http://localhost:4000` by default. To use another address, copy `.env.example` to `.env.local` and change `NEXT_PUBLIC_API_URL`. That value is built into the browser code, so never put secrets in it. The API only accepts browsers from the addresses in its `CORS_ORIGINS` setting (default `http://localhost:3000`).
 
-This repository contains the frontend prototype. It does not yet connect to a live provider network, dispatch real helpers or roadside assistance, submit grocery orders, or process payments. Demo state is stored in the browser. Payment integration is planned for a later step.
+In development the app shows a **Test mode** banner: login codes appear on screen instead of by SMS, and payments go through instantly without moving money.
+
+To try every role on one computer:
+
+1. Log in as a customer and book a visit or post a Help Nearby request.
+2. Log out (**Account → Log out**), log in with a second number and apply under **Account → Become a helper**.
+3. Make a third number an admin (`npm run make-admin -- <number>` in `server/`), log in with it and verify the helper under **Account → Admin**.
+4. Log back in as the helper, open **Account → Helper mode** and go online. The browser asks for your location; helpers only see jobs close to where they are.
+
+## Backend
+
+The API lives in [`server/`](server/README.md): phone login, bookings, Help Nearby, payment-first dispatch, live updates and helper verification. It runs on Node.js 24+ and PostgreSQL with PostGIS, and has 78 automated tests.
+
+The product and backend plan is in [`docs/PRODUCT_PLAN.md`](docs/PRODUCT_PLAN.md).
+
+## What still needs provider accounts
+
+Real SMS codes, Razorpay payments and refunds, push notifications to closed apps, masked calling, helper ID and police checks, and address search on a map. The list, and where each one plugs in, is at the end of [server/README.md](server/README.md).
 
 ## Media and fonts
 
