@@ -6,6 +6,7 @@ import type { FormEvent } from "react";
 import { errorMessage, request, type User } from "@/app/lib/api";
 
 type Props = {
+  testMode: boolean;
   onClose: () => void;
   /** Stores the new session and returns the signed-in user. */
   completeLogin: (token: string) => Promise<User>;
@@ -14,7 +15,7 @@ type Props = {
 
 const RESEND_SECONDS = 30;
 
-export default function LoginModal({ onClose, completeLogin, onFinished }: Props) {
+export default function LoginModal({ testMode, onClose, completeLogin, onFinished }: Props) {
   const [step, setStep] = useState<"phone" | "code" | "name">("phone");
   const [phone, setPhone] = useState("");
   const [code, setCode] = useState("");
@@ -143,6 +144,9 @@ export default function LoginModal({ onClose, completeLogin, onFinished }: Props
           <form onSubmit={verifyCode} noValidate>
             {testCode && (
               <div className="test-code-note"><KeyRound size={15} /><span>Test mode: text messages aren&apos;t connected yet, so your code is <strong>{testCode}</strong>.</span></div>
+            )}
+            {testMode && !testCode && (
+              <div className="test-code-note"><KeyRound size={15} /><span>Test mode: for safety, this account&apos;s code is shown only in the server log.</span></div>
             )}
             <label className="form-field">
               <span>6-digit code</span>

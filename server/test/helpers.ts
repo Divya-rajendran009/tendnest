@@ -58,7 +58,7 @@ export async function startTestApp(envOverrides: Record<string, string> = {}) {
     ...envOverrides,
   });
   const log = createLogger({ silent: !process.env.TEST_LOGS });
-  const db: Db = createPool(config.databaseUrl);
+  const db: Db = createPool(config.databaseUrl, config.databaseCaCert);
   await runMigrations(db);
   const events = new EventHub(config.databaseUrl, log);
   await events.start();

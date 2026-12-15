@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { after, before, beforeEach, describe, test } from "node:test";
+import { grantAdmin } from "../src/modules/auth/service.ts";
 import { startTestApp, type TestApp } from "./helpers.ts";
 
 let t: TestApp;
@@ -153,5 +154,37 @@ describe("rate limiting", () => {
     } finally {
       await limited.close();
     }
+  });
+});
+
+describe("admin login in test mode", () => {
+  const phone = "+919876543210";
+
+  test("an admin's code is never returned, and still works when read from the log", async () => {
+    const before = await t.login(phone);
+    const pendingCode = await requestCode(phone);
+    assert.equal(await grantAdmin(t.db, phone), true);
+
+    // Anyone who used a code shown before the account became an admin is locked out.
+    assert.equal((await t.api("GET", "/v1/me", { token: before.token })).status, 401);
+    assert.equal((await t.api("POST", "/v1/auth/otp/verify", { body: { phone, code: pendingCode } })).status, 400);
+
+    const sms = t.deps.sms;
+    const sent: string[] = [];
+    t.deps.sms = { name: "test", exposesCodes: true, sendLoginCode: async (_phone, code) => void sent.push(code) };
+    try {
+      const res = await t.api("POST", "/v1/auth/otp/request", { body: { phone } });
+      assert.equal(res.status, 200);
+      assert.deepEqual(Object.keys(res.body), ["expiresInSeconds"]);
+    } finally {
+      t.deps.sms = sms;
+    }
+    const verified = await t.api("POST", "/v1/auth/otp/verify", { body: { phone, code: sent[0] } });
+    assert.equal(verified.status, 200);
+    assert.equal(verified.body.user.isAdmin, true);
+  });
+
+  test("making an unknown number an admin does nothing", async () => {
+    assert.equal(await grantAdmin(t.db, "+919000000009"), false);
   });
 });

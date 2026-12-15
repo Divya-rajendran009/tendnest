@@ -328,6 +328,7 @@ export default function AppProvider({ children }: { children: ReactNode }) {
       )}
       {loginOpen && (
         <LoginModal
+          testMode={config?.testMode ?? false}
           onClose={() => {
             afterLoginRef.current = null;
             setLoginOpen(false);

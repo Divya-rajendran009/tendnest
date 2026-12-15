@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
+import pg from "pg";
 import { ConfigError, loadConfig } from "../src/config.ts";
+import { connectionOptions } from "../src/db/pool.ts";
 import { jobCode, safeEqualHex, sha256 } from "../src/lib/crypto.ts";
 import { bookingPricing, formatMoney, helpRequestPricing } from "../src/lib/money.ts";
 import { maskPhone, normalizePhone } from "../src/lib/phone.ts";
@@ -121,5 +123,23 @@ describe("configuration", () => {
     assert.equal(config.dispatchRadiusM, 5000);
     assert.equal(config.allowFuelErrands, false);
     assert.deepEqual(config.corsOrigins, ["http://localhost:3000"]);
+  });
+});
+
+describe("managed database connection", () => {
+  test("checks the server against the given certificate authority, whatever the address says", () => {
+    const options = connectionOptions("postgresql://u:p%40ss@db.example.com:25060/defaultdb?sslmode=require", "CA PEM");
+    const client = new pg.Client(options) as unknown as { connectionParameters: { ssl: unknown; host: string; password: string } };
+    assert.deepEqual(client.connectionParameters.ssl, { ca: "CA PEM", rejectUnauthorized: true });
+    assert.equal(client.connectionParameters.host, "db.example.com");
+  });
+
+  test("a local database needs no certificate", () => {
+    assert.deepEqual(connectionOptions("postgres://localhost/x"), { connectionString: "postgres://localhost/x" });
+  });
+
+  test("the certificate setting accepts escaped line breaks", () => {
+    const config = loadConfig({ DATABASE_URL: "x", OTP_SECRET: "a".repeat(32), DATABASE_CA_CERT: "A\\nB\\n" });
+    assert.equal(config.databaseCaCert, "A\nB");
   });
 });

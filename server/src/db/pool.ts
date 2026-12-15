@@ -5,9 +5,21 @@ export type DbClient = pg.PoolClient;
 /** Anything that can run a query: the pool or a client inside a transaction. */
 export type Queryable = Pick<pg.Pool, "query">;
 
-export function createPool(databaseUrl: string): Db {
+/**
+ * Connection settings. Managed databases sign their certificate with their own authority; pass it as
+ * caCert and the connection is encrypted and the server's identity checked against it.
+ */
+export function connectionOptions(databaseUrl: string, caCert?: string): pg.ClientConfig {
+  if (!caCert) return { connectionString: databaseUrl };
+  const url = new URL(databaseUrl);
+  // An sslmode in the address would override the ssl setting below.
+  url.searchParams.delete("sslmode");
+  return { connectionString: url.toString(), ssl: { ca: caCert, rejectUnauthorized: true } };
+}
+
+export function createPool(databaseUrl: string, caCert?: string): Db {
   const pool = new pg.Pool({
-    connectionString: databaseUrl,
+    ...connectionOptions(databaseUrl, caCert),
     max: 10,
     idleTimeoutMillis: 30_000,
     connectionTimeoutMillis: 10_000,

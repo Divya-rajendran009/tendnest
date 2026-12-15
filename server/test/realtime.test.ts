@@ -63,8 +63,20 @@ describe("live updates", () => {
   });
 
   test("the stream needs a valid session", async () => {
-    const res = await fetch(t.baseUrl + "/v1/events");
-    assert.equal(res.status, 401);
+    for (const method of ["GET", "POST"]) {
+      const res = await fetch(t.baseUrl + "/v1/events", { method });
+      assert.equal(res.status, 401);
+    }
+  });
+
+  test("the stream also opens with POST, for hosts that hold back streamed GET responses", async () => {
+    const user = await t.login("9876543210");
+    const res = await fetch(t.baseUrl + "/v1/events", { method: "POST", headers: { authorization: "Bearer " + user.token } });
+    assert.equal(res.status, 200);
+    const reader = res.body!.getReader();
+    const { value } = await reader.read();
+    assert.match(new TextDecoder().decode(value), /^event: ready\n/);
+    await reader.cancel();
   });
 });
 

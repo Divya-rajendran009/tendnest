@@ -27,9 +27,10 @@ export function notificationRoutes(deps: AppDeps) {
   /**
    * Server-sent events: live notifications and helper location for this user.
    * Send the token in the Authorization header (use fetch streaming, not EventSource).
+   * POST does the same as GET: some hosts hold back streamed GET responses but let POST through.
    * After a reconnect, fetch GET /v1/notifications?after=<last id> to catch up.
    */
-  app.get("/events", auth, (c) => {
+  app.on(["GET", "POST"], "/events", auth, (c) => {
     const userId = c.get("user").id;
     return streamSSE(c, async (stream) => {
       const queue: RealtimeMessage[] = [];

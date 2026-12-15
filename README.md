@@ -46,7 +46,7 @@ To try every role on one computer:
 
 ## Backend
 
-The API lives in [`server/`](server/README.md): phone login, bookings, Help Nearby, payment-first dispatch, live updates and helper verification. It runs on Node.js 24+ and PostgreSQL with PostGIS, and has 85 automated tests. GitHub runs those tests, the type checks and the website build on every pull request and every push to `main`.
+The API lives in [`server/`](server/README.md): phone login, bookings, Help Nearby, payment-first dispatch, live updates and helper verification. It runs on Node.js 24+ and PostgreSQL with PostGIS, and has 91 automated tests. GitHub runs those tests, the type checks and the website build on every pull request and every push to `main`.
 
 The product and backend plan is in [`docs/PRODUCT_PLAN.md`](docs/PRODUCT_PLAN.md).
 

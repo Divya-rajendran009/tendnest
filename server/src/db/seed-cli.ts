@@ -3,7 +3,7 @@ import { createPool } from "./pool.ts";
 import { seedCatalog, seedDevZones } from "./seed.ts";
 
 const config = loadConfig();
-const db = createPool(config.databaseUrl);
+const db = createPool(config.databaseUrl, config.databaseCaCert);
 try {
   await seedCatalog(db);
   console.log("Service catalogue is up to date.");
