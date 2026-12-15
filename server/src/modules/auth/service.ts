@@ -1,5 +1,5 @@
 import type { AppDeps } from "../../context.ts";
-import { withTx } from "../../db/pool.ts";
+import { withTx, type Db, type Queryable } from "../../db/pool.ts";
 import { AppError, forbidden, tooMany } from "../../http/errors.ts";
 import { hmacSha256, newSessionToken, numericCode, safeEqualHex, sha256 } from "../../lib/crypto.ts";
 import { maskPhone } from "../../lib/phone.ts";
@@ -34,11 +34,32 @@ export async function requestLoginCode(deps: AppDeps, phone: string, ip: string)
     throw new AppError(502, "sms_failed", "We couldn't send the code right now. Please try again.");
   }
 
-  return {
-    expiresInSeconds: config.otpTtlSeconds,
-    // Only with the development console provider, which production config refuses.
-    ...(deps.sms.exposesCodes && !config.isProduction ? { devCode: code } : {}),
-  };
+  // Only with the development console provider, which production config refuses.
+  // Admin codes are never returned: on a test server that is online, anyone who knows an
+  // admin's number could otherwise log in as them. Admins read the code from the server log.
+  const showCode = deps.sms.exposesCodes && !config.isProduction && !(await isAdminPhone(db, phone));
+  return { expiresInSeconds: config.otpTtlSeconds, ...(showCode ? { devCode: code } : {}) };
+}
+
+async function isAdminPhone(db: Queryable, phone: string): Promise<boolean> {
+  const { rowCount } = await db.query("SELECT 1 FROM users WHERE phone = $1 AND is_admin", [phone]);
+  return rowCount !== 0;
+}
+
+/**
+ * Makes an existing account an admin. Logs it out everywhere and cancels pending codes,
+ * because a test server may have shown this number's codes to anyone until now.
+ * Returns false if there is no such account.
+ */
+export async function grantAdmin(db: Db, phone: string): Promise<boolean> {
+  return withTx(db, async (tx) => {
+    const { rows } = await tx.query<{ id: string }>("UPDATE users SET is_admin = true WHERE phone = $1 RETURNING id", [phone]);
+    const user = rows[0];
+    if (!user) return false;
+    await tx.query("DELETE FROM sessions WHERE user_id = $1", [user.id]);
+    await tx.query("DELETE FROM otp_challenges WHERE phone = $1", [phone]);
+    return true;
+  });
 }
 
 type VerifyOutcome =

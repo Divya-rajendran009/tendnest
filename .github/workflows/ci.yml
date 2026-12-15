@@ -61,3 +61,16 @@ jobs:
       - run: npm ci
       - run: npx tsc --noEmit
       - run: npm test
+      # Build the container that runs online, update an empty database with it and start it.
+      - name: Container starts and is ready
+        run: |
+          docker build -t tendnest-api .
+          docker exec ${{ job.services.postgres.id }} createdb -U postgres tendnest_container
+          cat > /tmp/api.env <<EOF
+          NODE_ENV=development
+          DATABASE_URL=postgres://postgres:postgres@localhost:5432/tendnest_container
+          OTP_SECRET=ci-only-value-0123456789-0123456789
+          EOF
+          docker run --rm --network host --env-file /tmp/api.env tendnest-api sh -c "node src/db/migrate-cli.ts && node src/db/seed-cli.ts"
+          docker run -d --name api --network host --env-file /tmp/api.env tendnest-api
+          curl --silent --show-error --fail --retry 15 --retry-delay 1 --retry-all-errors http://localhost:4000/ready || { docker logs api; exit 1; }

@@ -1,0 +1,79 @@
+# The TendNest API on DigitalOcean App Platform, in Bangalore. Setup steps: server/README.md.
+# No secrets in this file: OTP_SECRET is filled in when the app is created.
+name: tendnest-api
+region: blr
+
+envs:
+  # Test mode: login codes show on screen (admins' only in the log) and payments are simulated.
+  # Change to production once real SMS and payment providers are connected; the server refuses to
+  # start in production without them.
+  - key: NODE_ENV
+    value: development
+    scope: RUN_TIME
+  - key: DATABASE_URL
+    value: ${db.DATABASE_URL}
+    scope: RUN_TIME
+  - key: DATABASE_CA_CERT
+    value: ${db.CA_CERT}
+    scope: RUN_TIME
+  # Too short on purpose: the server refuses to start until a real secret replaces it.
+  - key: OTP_SECRET
+    value: SET-WHEN-CREATING
+    type: SECRET
+    scope: RUN_TIME
+  # The address the Android app runs at. Add the website's address, after a comma, when it's online.
+  - key: CORS_ORIGINS
+    value: https://localhost
+    scope: RUN_TIME
+  - key: TRUST_PROXY
+    value: "true"
+    scope: RUN_TIME
+
+services:
+  - name: api
+    github:
+      repo: smirthi-dharma/tendnest
+      branch: main
+      deploy_on_push: true
+    source_dir: server
+    dockerfile_path: server/Dockerfile
+    http_port: 4000
+    instance_size_slug: apps-s-1vcpu-0.5gb
+    # Keep at 1: login and request limits are counted in this server's memory.
+    instance_count: 1
+    health_check:
+      http_path: /ready
+      initial_delay_seconds: 10
+
+jobs:
+  # Updates the database before each new version starts. If it fails, the old version keeps running.
+  - name: migrate
+    kind: PRE_DEPLOY
+    github:
+      repo: smirthi-dharma/tendnest
+      branch: main
+      deploy_on_push: true
+    source_dir: server
+    dockerfile_path: server/Dockerfile
+    instance_size_slug: apps-s-1vcpu-0.5gb
+    instance_count: 1
+    run_command: sh -c "node src/db/migrate-cli.ts && node src/db/seed-cli.ts"
+
+databases:
+  # A managed database, created first (it has daily backups).
+  - name: db
+    engine: PG
+    version: "17"
+    production: true
+    cluster_name: tendnest-db
+
+ingress:
+  rules:
+    - match:
+        path:
+          prefix: /
+      component:
+        name: api
+
+alerts:
+  - rule: DEPLOYMENT_FAILED

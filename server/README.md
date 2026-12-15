@@ -4,7 +4,7 @@ Backend for TendNest: booking home services (cleaning, cooking, laundry, repairs
 
 - **Stack:** Node.js 24+ (runs TypeScript directly, no build step), [Hono](https://hono.dev), PostgreSQL 15+ with PostGIS, Zod.
 - **Realtime:** Server-sent events fed by Postgres `LISTEN/NOTIFY`, so it works across several API instances without Redis.
-- **Tests:** 85 automated tests against a real database and a real HTTP server (`npm test`).
+- **Tests:** 91 automated tests against a real database and a real HTTP server (`npm test`).
 
 ## Run it locally
 
@@ -20,11 +20,11 @@ npm run seed                # service catalogue + example city zones
 npm run dev                 # http://localhost:4000
 ```
 
-To get an admin account: log in once with your number, then run `npm run make-admin -- 98xxxxxxxx`.
+To get an admin account: log in once with your number, then run `npm run make-admin -- 98xxxxxxxx`. That logs you out; log in again. An admin's login codes are shown only in the server log, never on screen, so nobody can log in as your admin on a test server that's online.
 
 The website in the project folder talks to this API. Only browsers from the addresses in `CORS_ORIGINS` can call it (default `http://localhost:3000`, the website's dev address).
 
-In development, login codes are not sent by SMS. They are printed in the server log and returned as `devCode` in the response. Payments succeed instantly and no money moves. **The server refuses to start with these settings when `NODE_ENV=production`.**
+In development, login codes are not sent by SMS. They are printed in the server log and returned as `devCode` in the response (except for admins). Payments succeed instantly and no money moves. **The server refuses to start with these settings when `NODE_ENV=production`.**
 
 ### Tests
 
@@ -123,7 +123,7 @@ Errors look like `{"error": {"code": "offer_too_low", "message": "Human-readable
 |---|---|---|
 | GET | `/notifications?after=&limit=` 🔒 | Without `after`: latest first. With `after`: everything since that id (to catch up after reconnecting). |
 | POST | `/notifications/read` 🔒 | `{upToId}` |
-| GET | `/events` 🔒 | Server-sent events stream: `ready`, `job_available`, `job_assigned`, `helper_arrived`, `job_started`, `job_completed`, `job_cancelled`, `helper_released`, `job_expired`, `helper_verified`, `helper_location`. Read it with `fetch` streaming, because the browser's `EventSource` cannot send the Authorization header. |
+| GET or POST | `/events` 🔒 | Server-sent events stream: `ready`, `job_available`, `job_assigned`, `helper_arrived`, `job_started`, `job_completed`, `job_cancelled`, `helper_released`, `job_expired`, `helper_verified`, `helper_location`. Read it with `fetch` streaming, because the browser's `EventSource` cannot send the Authorization header. The app uses POST, because some hosts hold back streamed GET responses. |
 
 ### Admin 🔒 (admins only)
 
@@ -136,6 +136,21 @@ Errors look like `{"error": {"code": "offer_too_low", "message": "Human-readable
 | GET | `/admin/jobs?status=` | Latest 200 jobs. |
 
 Health checks: `GET /health` (process is up) and `GET /ready` (database and realtime listener are connected).
+
+## Put it online (DigitalOcean, Bangalore)
+
+`.do/app.yaml` describes the whole setup for DigitalOcean App Platform: one always-on server built from `server/Dockerfile`, and a managed PostgreSQL 17 database with daily backups. Every merge to `main` updates the server. The database is migrated first, and if that fails the old version keeps running.
+
+It runs in **test mode** until real SMS and payment providers are connected: login codes show on screen (admins' only in the log) and payments are simulated. Use it with testers, not real customers, and don't share its logs: they contain phone numbers and codes.
+
+The database and server cost money from the moment they are created (about $20 a month at December 2026 prices). With DigitalOcean's `doctl` command signed in, and GitHub connected to DigitalOcean:
+
+1. Create the database: `doctl databases create tendnest-db --engine pg --version 17 --region blr1 --size db-s-1vcpu-1gb --num-nodes 1 --wait`
+2. Copy `.do/app.yaml` somewhere outside the repository and replace `SET-WHEN-CREATING` with a long random value (`.env.example` shows how to make one). Never commit it. The server refuses to start without it.
+3. Create the server: `doctl apps create --spec <your copy> --wait`
+4. Check `https://<address>/ready`, then check that live updates arrive at once: `curl -N -X POST -H "Authorization: Bearer <token>" https://<address>/v1/events` should print `event: ready` immediately. If it doesn't, add your own domain and set `disable_edge_cache: true` in the spec. Until then the app falls back to refreshing every 20 seconds or so.
+5. Set the GitHub repository variable `APP_API_URL` to the address, so new test apps use it.
+6. Make an admin in the server's **Console** tab: `npm run make-admin -- 98xxxxxxxx`
 
 ## Code map
 

@@ -1,5 +1,5 @@
 import pg from "pg";
-import type { Queryable } from "../db/pool.ts";
+import { connectionOptions, type Queryable } from "../db/pool.ts";
 import type { Logger } from "../lib/logger.ts";
 
 export const EVENTS_CHANNEL = "tendnest_events";
@@ -29,6 +29,7 @@ export async function publish(db: Queryable, message: RealtimeMessage): Promise<
  */
 export class EventHub {
   readonly #databaseUrl: string;
+  readonly #caCert: string | undefined;
   readonly #log: Logger;
   readonly #subscribers = new Map<string, Set<Subscriber>>();
   #client: pg.Client | null = null;
@@ -36,8 +37,9 @@ export class EventHub {
   #retryMs = 1000;
   #retryTimer: NodeJS.Timeout | null = null;
 
-  constructor(databaseUrl: string, log: Logger) {
+  constructor(databaseUrl: string, log: Logger, caCert?: string) {
     this.#databaseUrl = databaseUrl;
+    this.#caCert = caCert;
     this.#log = log;
   }
 
@@ -75,7 +77,7 @@ export class EventHub {
   }
 
   async #connect(): Promise<void> {
-    const client = new pg.Client({ connectionString: this.#databaseUrl });
+    const client = new pg.Client(connectionOptions(this.#databaseUrl, this.#caCert));
     // Attached first: an unhandled 'error' event would crash the process.
     client.on("error", (error) => {
       this.#log.warn("realtime listener error", { error: error.message });

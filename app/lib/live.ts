@@ -52,7 +52,9 @@ export function openLiveStream(token: string, handlers: StreamHandlers): () => v
     controller = new AbortController();
     let connected = false;
     try {
+      // POST, because some hosts hold back streamed GET responses.
       const response = await fetch(API_URL + "/v1/events", {
+        method: "POST",
         headers: { Authorization: "Bearer " + token, Accept: "text/event-stream" },
         signal: controller.signal,
         cache: "no-store",

@@ -13,7 +13,7 @@ const SWEEP_INTERVAL_MS = 30_000;
 async function main() {
   const config = loadConfig();
   const log = createLogger();
-  const db = createPool(config.databaseUrl);
+  const db = createPool(config.databaseUrl, config.databaseCaCert);
 
   const schema = await db.query<{ jobs: string | null }>("SELECT to_regclass('public.jobs')::text AS jobs");
   if (!schema.rows[0]?.jobs) {
@@ -22,7 +22,7 @@ async function main() {
     process.exit(1);
   }
 
-  const events = new EventHub(config.databaseUrl, log);
+  const events = new EventHub(config.databaseUrl, log, config.databaseCaCert);
   await events.start();
 
   const deps = {

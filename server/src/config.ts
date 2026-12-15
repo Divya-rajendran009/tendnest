@@ -11,6 +11,7 @@ const envSchema = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
   PORT: intInRange(1, 65535, 4000),
   DATABASE_URL: z.string().min(1, "DATABASE_URL is required"),
+  DATABASE_CA_CERT: z.string().default(""),
   OTP_SECRET: z.string().min(32, "OTP_SECRET must be at least 32 characters"),
   CORS_ORIGINS: z.string().default("http://localhost:3000"),
   TRUST_PROXY: bool.default(false),
@@ -37,6 +38,8 @@ export type Config = {
   isProduction: boolean;
   port: number;
   databaseUrl: string;
+  /** Certificate authority of a managed database (PEM); undefined for a local one. */
+  databaseCaCert: string | undefined;
   otpSecret: string;
   corsOrigins: string[];
   trustProxy: boolean;
@@ -83,6 +86,8 @@ export function loadConfig(env: Record<string, string | undefined> = process.env
     isProduction,
     port: e.PORT,
     databaseUrl: e.DATABASE_URL,
+    // Some hosts pass line breaks as the two characters \n.
+    databaseCaCert: e.DATABASE_CA_CERT.replaceAll("\\n", "\n").trim() || undefined,
     otpSecret: e.OTP_SECRET,
     corsOrigins: e.CORS_ORIGINS.split(",").map((origin) => origin.trim()).filter(Boolean),
     trustProxy: e.TRUST_PROXY,
